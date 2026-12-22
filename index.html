@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://0.peerjs.com wss://0.peerjs.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Einmalpost – Passwörter sicher teilen</title>
+  <meta name="description" content="Passwörter und vertrauliche Texte über einen Link teilen, der nur einmal funktioniert. Verschlüsselt im Browser, ohne Konto und ohne Speicherung.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="lib/peerjs.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./"><img src="icon.svg" width="36" height="36" alt="">Einmalpost</a>
+    <a href="https://mohamadalhadeportfolio.netlify.app/">Von Mohamad Al Hade</a>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Passwörter gehören nicht in den Chat.</h1>
+      <p>Teile sie über einen Link, der genau einmal funktioniert. Verschlüsselt wird direkt in deinem Browser.</p>
+      <svg class="letter" viewBox="0 0 420 270" aria-hidden="true">
+        <path d="M34 262h360l-14 8H48z" fill="#08373a"/>
+        <rect x="30" y="34" width="360" height="226" rx="16" fill="#f0c48a"/>
+        <path d="M30 244 168 142h84l138 102a16 16 0 0 1-16 16H46a16 16 0 0 1-16-16z" fill="#e3b172"/>
+        <path d="M34 42c4-5 8-8 14-8h324c6 0 10 3 14 8L232 160c-13 10-31 10-44 0z" fill="#fbe3c2"/>
+        <path d="M34 42 188 160c13 10 31 10 44 0L386 42" fill="none" stroke="#c98a3c" stroke-width="3"/>
+        <circle cx="210" cy="164" r="39" fill="#8e2335"/><circle cx="210" cy="161" r="37" fill="#b22a40"/>
+        <circle cx="210" cy="161" r="27" fill="none" stroke="#8e2335" stroke-width="3"/>
+        <path d="M200 158v-6a10 10 0 0 1 20 0v6" fill="none" stroke="#fff" stroke-width="4"/><rect x="195" y="157" width="30" height="20" rx="4" fill="#fff"/>
+      </svg>
+    </section>
+
+    <section class="tool" aria-live="polite">
+      <!-- Start: senden oder anfordern -->
+      <div id="v-start" hidden>
+        <div class="switch" role="group" aria-label="Was möchtest du tun?">
+          <button type="button" id="tab-send" aria-pressed="true">Senden</button>
+          <button type="button" id="tab-ask" aria-pressed="false">Anfordern</button>
+        </div>
+        <form id="f-send">
+          <label for="secret">Passwort oder vertraulicher Text</label>
+          <textarea id="secret" rows="4" maxlength="10000" spellcheck="false" autocomplete="off" required></textarea>
+          <button type="button" class="link" id="generate">Sicheres Passwort erzeugen</button>
+          <button class="main">Link erstellen</button>
+        </form>
+        <form id="f-ask" hidden>
+          <label for="topic">Was brauchst du?</label>
+          <input id="topic" maxlength="200" placeholder="z. B. Zugang zum WLAN" required>
+          <label for="note">Hinweis <span>(freiwillig)</span></label>
+          <textarea id="note" rows="3" maxlength="2000"></textarea>
+          <button class="main">Link erstellen</button>
+        </form>
+      </div>
+
+      <!-- Warten auf die andere Seite -->
+      <div id="v-wait" hidden>
+        <h2>Dein Link ist bereit</h2>
+        <p id="wait-text"></p>
+        <label for="url">Link</label>
+        <input id="url" readonly>
+        <button type="button" class="main" id="copy-url">Link kopieren</button>
+        <p class="note"><b>Lass diese Seite geöffnet,</b> bis der Link benutzt wurde. Schließt du sie, wird er ungültig.</p>
+        <button type="button" class="link" data-reset>Abbrechen</button>
+      </div>
+
+      <!-- Link geöffnet: Nachricht abholen -->
+      <div id="v-open" hidden>
+        <h2>Für dich liegt etwas bereit</h2>
+        <p>Du kannst den Inhalt nur einmal abrufen. Öffne ihn erst, wenn niemand mitliest.</p>
+        <button type="button" class="main" id="open">Jetzt öffnen</button>
+      </div>
+
+      <!-- Link geöffnet: angeforderten Text eingeben -->
+      <div id="v-reply" hidden>
+        <h2 id="reply-topic"></h2>
+        <p id="reply-note" class="pre"></p>
+        <form id="f-reply">
+          <label for="reply">Passwort oder vertraulicher Text</label>
+          <textarea id="reply" rows="4" maxlength="10000" spellcheck="false" autocomplete="off" required></textarea>
+          <button class="main">Verschlüsselt senden</button>
+        </form>
+      </div>
+
+      <div id="v-busy" hidden><h2 id="busy-text"></h2><div class="dots"><i></i><i></i><i></i></div></div>
+
+      <div id="v-result" hidden>
+        <h2>Angekommen</h2>
+        <label for="result">Inhalt</label>
+        <textarea id="result" rows="5" readonly spellcheck="false"></textarea>
+        <button type="button" class="main" id="copy-result">Kopieren</button>
+        <p class="note">Der Link ist jetzt ungültig. Nach dem Schließen dieser Seite ist der Inhalt weg.</p>
+        <button type="button" class="link" data-reset>Neue Einmalpost</button>
+      </div>
+
+      <div id="v-end" hidden>
+        <h2 id="end-title"></h2>
+        <p id="end-text"></p>
+        <button type="button" class="main" data-reset>Neue Einmalpost</button>
+      </div>
+    </section>
+  </main>
+
+  <section class="how">
+    <h2>So bleibt es geheim</h2>
+    <ol>
+      <li><h3>Im Browser verschlüsselt</h3><p>Der Text wird mit AES-256-GCM verschlüsselt. Der Schlüssel steht nur im Link hinter dem Rautezeichen und wird nie an einen Server geschickt.</p></li>
+      <li><h3>Direkt übertragen</h3><p>Die beiden Browser verbinden sich über WebRTC. Ein öffentlicher PeerJS-Dienst hilft beim Verbinden, kann den Inhalt aber nicht lesen.</p></li>
+      <li><h3>Nur einmal gültig</h3><p>Nach dem ersten Öffnen endet die Verbindung. Es wird nichts gespeichert.</p></li>
+    </ol>
+    <p class="fine">Wer den Link zuerst öffnet, bekommt den Inhalt. Schick ihn deshalb nur an die richtige Person. Beim Verbinden werden IP-Adressen an den Verbindungsdienst und die Gegenseite übertragen. Einmalpost ist ein Lernprojekt und wurde nicht unabhängig auf Sicherheit geprüft.</p>
+  </section>
+</body>
+</html>
