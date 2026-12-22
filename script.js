@@ -23,19 +23,26 @@ function show(name) {
   if (!['start', 'reply', 'result'].includes(name)) setWide(false);
 }
 function busy(text) {
-  $('busy-text').textContent = text;
+  say($('busy-text'), text);
   $('progress').removeAttribute('value');
   show('busy');
 }
 function setWide(on) {
   document.body.classList.toggle('wide', on);
-  document.querySelectorAll('[data-wide]').forEach(b => { b.textContent = on ? 'Kleiner' : b.closest('#v-result') ? 'Größer lesen' : 'Größer schreiben'; });
+  document.querySelectorAll('[data-wide]').forEach(b => { say(b, on ? 'Kleiner' : b.closest('#v-result') ? 'Größer lesen' : 'Größer schreiben'); });
 }
 function end(title, text) {
   close();
-  $('end-title').textContent = title;
-  $('end-text').textContent = text;
+  say($('end-title'), title);
+  say($('end-text'), text);
   show('end');
+}
+// Schreibrichtung nach dem ersten Buchstaben. dir="auto" kann das auch, blockiert den
+// Browser bei Millionen Zeichen aber viele Sekunden lang.
+function aim(field) {
+  const letter = field.value.slice(0, 2000).match(/\p{L}/u)?.[0];
+  if (letter) field.dir = /[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(letter) ? 'rtl' : 'ltr';
+  else field.removeAttribute('dir');
 }
 // Inhalt sofort zeigen. Die Verbindung bleibt noch kurz offen, damit die Bestätigung ankommt.
 function showResult(text) {
@@ -45,6 +52,7 @@ function showResult(text) {
   setTimeout(() => old?.destroy(), 1500);
   received = text;
   $('result').value = text.slice(0, PREVIEW);
+  aim($('result'));
   $('cut').hidden = text.length <= PREVIEW;
   show('result');
 }
@@ -152,7 +160,7 @@ async function host(kind, content) {
     current.ready = true;
     clearTimeout(timer);
     $('url').value = `${location.origin}${location.pathname}#${kind}.${current.address}.${toText(raw)}`;
-    $('wait-text').textContent = kind === 's' ? 'Schick den Link der Person, die den Text lesen soll.' : 'Schick den Link der Person, die dir etwas senden soll.';
+    say($('wait-text'), kind === 's' ? 'Schick den Link der Person, die den Text lesen soll.' : 'Schick den Link der Person, die dir etwas senden soll.');
     show('wait');
   });
   peer.on('disconnected', () => active() && !current.used && peer.reconnect());
@@ -247,12 +255,15 @@ $('generate').onclick = () => {
 document.querySelectorAll('[data-wide]').forEach(b => { b.onclick = () => setWide(!document.body.classList.contains('wide')); });
 
 function count() {
+  aim($('secret'));
+  aim($('reply'));
   const n = $('secret').value.length;
-  $('count').textContent = n ? n.toLocaleString('de-DE') + ' Zeichen' : '';
+  $('count').textContent = n ? t('{n} Zeichen', { n: n.toLocaleString(lang === 'ar' ? 'en' : lang) }) : '';
 }
+addEventListener('langchange', count);
 for (const id of ['secret', 'reply']) $(id).oninput = () => {
   count();
-  $(id).setCustomValidity($(id).value.length > LIMIT ? 'Der Text ist zu lang. Erlaubt sind 10 Millionen Zeichen.' : '');
+  $(id).setCustomValidity($(id).value.length > LIMIT ? t('Der Text ist zu lang. Erlaubt sind 10 Millionen Zeichen.') : '');
 };
 
 $('f-send').onsubmit = e => {
@@ -275,10 +286,10 @@ $('f-reply').onsubmit = async e => {
 };
 
 async function copy(field, button, text = field.value) {
-  const label = button.dataset.label ??= button.textContent;
-  try { await navigator.clipboard.writeText(text); button.textContent = 'Kopiert'; }
-  catch { field.focus(); field.select(); button.textContent = 'Bitte mit Strg+C kopieren'; }
-  setTimeout(() => { button.textContent = label; }, 2000);
+  const label = button.id === 'copy-url' ? 'Link kopieren' : 'Kopieren';
+  try { await navigator.clipboard.writeText(text); say(button, 'Kopiert'); }
+  catch { field.focus(); field.select(); say(button, 'Bitte mit Strg+C kopieren'); }
+  setTimeout(() => say(button, label), 2000);
 }
 $('copy-url').onclick = e => copy($('url'), e.currentTarget);
 $('copy-result').onclick = e => copy($('result'), e.currentTarget, received);

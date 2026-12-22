@@ -13,6 +13,7 @@ Nachrichten, lange Texte und Passwörter über einen Link teilen, der genau einm
 - **Lange Texte:** bis 10 Millionen Zeichen, übertragen in verschlüsselten Teilen mit Fortschrittsanzeige
 - **Verbrennen:** empfangenen Text mit einem Klick vernichten
 - Text kopieren oder als Datei speichern, Generator für sichere Passwörter
+- Englisch, Deutsch und Arabisch, passend zur Browsersprache
 - Kein Konto, keine Datenbank, keine Speicherung
 
 ## So funktioniert es

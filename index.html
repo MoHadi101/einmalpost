@@ -10,6 +10,8 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="stylesheet" href="style.css">
+  <script src="texts.js"></script>
+  <script src="lang.js"></script>
   <script src="lib/peerjs.min.js" defer></script>
   <script src="script.js" defer></script>
 </head>
@@ -17,6 +19,7 @@
   <header>
     <a class="brand" href="./"><img src="icon.svg" width="46" height="46" alt="">Einmalpost</a>
     <a href="https://mohamadalhadeportfolio.netlify.app/">Von Mohamad Al Hade</a>
+    <label class="lang"></label>
   </header>
 
   <main>
@@ -42,9 +45,9 @@
         </form>
         <form id="f-ask" hidden>
           <label for="topic">Was brauchst du?</label>
-          <input id="topic" maxlength="200" placeholder="z. B. deine Adresse oder ein Zugang" required>
+          <input id="topic" dir="auto" maxlength="200" placeholder="z. B. deine Adresse oder ein Zugang" required>
           <label for="note">Hinweis <span>(freiwillig)</span></label>
-          <textarea id="note" rows="3" maxlength="2000"></textarea>
+          <textarea dir="auto" id="note" rows="3" maxlength="2000"></textarea>
           <button class="main">Link erstellen</button>
         </form>
       </div>
@@ -54,7 +57,7 @@
         <h2>Der Tresor ist zu</h2>
         <p id="wait-text"></p>
         <label for="url">Link</label>
-        <input id="url" readonly>
+        <input id="url" dir="ltr" readonly>
         <button type="button" class="main" id="copy-url">Link kopieren</button>
         <p class="note"><b>Lass diese Seite geöffnet,</b> bis der Link benutzt wurde. Schließt du sie, wird er ungültig.</p>
         <button type="button" class="link" data-reset>Abbrechen</button>
@@ -69,8 +72,8 @@
 
       <!-- Link geöffnet: angeforderten Text eingeben -->
       <div id="v-reply" hidden>
-        <h2 id="reply-topic"></h2>
-        <p id="reply-note" class="pre"></p>
+        <h2 id="reply-topic" dir="auto"></h2>
+        <p id="reply-note" class="pre" dir="auto"></p>
         <form id="f-reply">
           <label for="reply">Dein Text</label>
           <textarea id="reply" class="big" rows="8" autocomplete="off" required></textarea>
