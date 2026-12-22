@@ -1,6 +1,6 @@
-# Einmalpost
+# <img src="icon.svg" width="40" alt=""> Einmalpost
 
-Passwörter und vertrauliche Texte über einen Link teilen, der genau einmal funktioniert.
+Nachrichten, lange Texte und Passwörter über einen Link teilen, der genau einmal funktioniert. Sicher drin, dann Asche.
 
 **Live-Demo:** https://mohamadalhadeportfolio.netlify.app/einmalpost/
 
@@ -10,7 +10,9 @@ Passwörter und vertrauliche Texte über einen Link teilen, der genau einmal fun
 
 - **Senden:** Text eingeben, Link verschicken, einmal abrufen
 - **Anfordern:** Link verschicken und einen Text sicher zurückbekommen
-- Generator für sichere Passwörter
+- **Lange Texte:** bis 10 Millionen Zeichen, übertragen in verschlüsselten Teilen mit Fortschrittsanzeige
+- **Verbrennen:** empfangenen Text mit einem Klick vernichten
+- Text kopieren oder als Datei speichern, Generator für sichere Passwörter
 - Kein Konto, keine Datenbank, keine Speicherung
 
 ## So funktioniert es
